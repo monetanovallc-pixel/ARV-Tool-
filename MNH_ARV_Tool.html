@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ARV Comp Selector — Moneta Nova Homes</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --navy: #1F3864; --gold: #FFC000; --dkblue: #2E4B8E;
+    --dgreen: #1E5631; --teal: #008080;
+    --cream: #FFFDE7; --lgray: #F2F2F2; --mgray: #D9D9D9;
+    --dkgray: #595959; --input-bg: #FFF8ED;
+    --text: #1a1a1a; --text2: #555; --text3: #999;
+    --bg: #ffffff; --bg2: #f7f7f7; --bg3: #eef0f3;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --info-bg: #e6f1fb; --info-text: #185fa5;
+    --success-bg: #eaf3de; --success-text: #3b6d11;
+    --warn-bg: #faeeda; --warn-text: #854f0b;
+    --danger-bg: #fcebeb; --danger-text: #a32d2d;
+    --radius: 10px; --radius-sm: 6px;
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); min-height: 100vh; }
+  .page { max-width: 980px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  .top-bar { background: var(--navy); color: var(--gold); padding: 16px 20px; border-radius: var(--radius); margin-bottom: 16px; }
+  .top-bar h1 { font-size: 20px; font-weight: 700; }
+  .top-bar p  { font-size: 13px; opacity: 0.75; margin-top: 3px; }
+
+  /* API Key bar */
+  .api-bar { background: #fff8e1; border: 1.5px solid #f0c040; border-radius: var(--radius); padding: 14px 18px; margin-bottom: 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .api-bar .api-lbl { font-size: 13px; font-weight: 600; color: #7a5200; white-space: nowrap; }
+  .api-bar input { flex: 1; min-width: 200px; padding: 8px 12px; border: 1.5px solid #e0b020; border-radius: var(--radius-sm); font-size: 13px; font-family: monospace; background: #fff; outline: none; }
+  .api-bar input:focus { border-color: var(--dkblue); }
+  .api-bar .api-save { padding: 8px 16px; background: var(--dkblue); color: #fff; border: none; border-radius: var(--radius-sm); font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .api-bar .api-save:hover { opacity: 0.85; }
+  .api-bar .api-note { font-size: 12px; color: #7a5200; width: 100%; }
+  .api-saved { background: #eaf3de; border-color: #5a9040; }
+  .api-saved .api-lbl { color: #2e5c10; }
+  .api-saved .api-note { color: #3b6d11; }
+
+  .card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; margin-bottom: 14px; }
+  .card-title { font-size: 14px; font-weight: 700; color: var(--text); margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .badge { background: var(--navy); color: var(--gold); font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 20px; }
+
+  .fl { margin-bottom: 12px; }
+  .fl label { font-size: 13px; color: var(--text2); display: block; margin-bottom: 4px; font-weight: 500; }
+  .fl input, .fl select, .fl textarea {
+    width: 100%; padding: 9px 12px; border: 1.5px solid var(--border2);
+    border-radius: var(--radius-sm); font-size: 14px; color: var(--text);
+    background: var(--input-bg); outline: none; transition: border-color 0.15s; font-family: inherit;
+  }
+  .fl input:focus, .fl select:focus, .fl textarea:focus { border-color: var(--dkblue); background: #fff; }
+  .fl textarea { min-height: 68px; resize: vertical; }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+
+  .va-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap: 8px; margin-bottom: 14px; }
+  .chip { border: 1.5px solid var(--border2); border-radius: var(--radius-sm); padding: 8px 10px; cursor: pointer; font-size: 13px; color: var(--text2); background: var(--bg2); text-align: center; user-select: none; transition: all 0.12s; }
+  .chip:hover { border-color: var(--dkblue); color: var(--dkblue); }
+  .chip.on { background: var(--info-bg); border-color: var(--info-text); color: var(--info-text); font-weight: 600; }
+
+  .run-btn { width: 100%; padding: 14px; font-size: 16px; font-weight: 700; background: var(--navy); color: var(--gold); border: none; border-radius: var(--radius); cursor: pointer; letter-spacing: 0.02em; margin-top: 4px; transition: opacity 0.15s; }
+  .run-btn:hover { opacity: 0.88; }
+  .run-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  .results { margin-top: 20px; }
+  .lbar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
+  .lfill { height: 100%; background: var(--dkblue); width: 0%; transition: width 0.5s ease; }
+  .sline { font-size: 13px; color: var(--text3); margin-bottom: 14px; min-height: 18px; }
+
+  .err-box { background: var(--danger-bg); border: 1.5px solid var(--danger-text); border-radius: var(--radius); padding: 14px 18px; font-size: 14px; color: var(--danger-text); margin-bottom: 14px; line-height: 1.6; }
+
+  .avg-bar { background: var(--navy); border-radius: var(--radius); padding: 16px 20px; margin-bottom: 14px; display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .ab-bl { display: flex; flex-direction: column; gap: 2px; }
+  .ab-lbl { font-size: 11px; color: rgba(255,192,0,0.7); text-transform: uppercase; letter-spacing: 0.07em; }
+  .ab-val { font-size: 22px; font-weight: 700; color: var(--gold); }
+  .ab-val.dim { color: rgba(255,255,255,0.55); font-size: 18px; }
+  .ab-sep { width: 1px; height: 40px; background: rgba(255,255,255,0.15); }
+  .ab-hint { font-size: 12px; color: rgba(255,255,255,0.45); margin-left: auto; }
+
+  .comp-panel { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 14px; }
+  .ctrl-row { display: flex; gap: 8px; padding: 10px 14px; background: var(--bg2); border-bottom: 1px solid var(--border); align-items: center; flex-wrap: wrap; }
+  .cbtn { font-size: 12px; padding: 5px 14px; border-radius: 20px; cursor: pointer; background: var(--bg); border: 1.5px solid var(--border2); color: var(--text2); font-weight: 500; }
+  .cbtn:hover { border-color: var(--dkblue); color: var(--dkblue); }
+  .sort-note { font-size: 12px; color: var(--text3); margin-left: auto; }
+
+  .comp-hdr { display: grid; grid-template-columns: 36px 2.3fr 1fr 0.85fr 0.75fr 0.72fr 1.1fr; gap: 8px; font-size: 11px; color: var(--text3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; padding: 9px 14px; background: var(--bg2); border-bottom: 1px solid var(--border); }
+  .crow { display: grid; grid-template-columns: 36px 2.3fr 1fr 0.85fr 0.75fr 0.72fr 1.1fr; gap: 8px; padding: 12px 14px; border-bottom: 1px solid var(--border); cursor: pointer; align-items: start; transition: background 0.1s; }
+  .crow:last-child { border-bottom: none; }
+  .crow:hover { background: #f3f6ff; }
+  .crow.sel { background: var(--info-bg); }
+  .crow.sel .c-main { color: var(--info-text); font-weight: 600; }
+
+  .chkbox { width: 22px; height: 22px; border-radius: 5px; border: 2px solid var(--border2); display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; background: var(--bg); font-size: 13px; font-weight: 700; transition: all 0.1s; }
+  .crow.sel .chkbox { background: var(--info-text); border-color: var(--info-text); color: #fff; }
+
+  .c-main { font-size: 13px; font-weight: 600; color: var(--text); line-height: 1.35; }
+  .c-sub  { font-size: 11px; color: var(--text3); margin-top: 3px; line-height: 1.4; }
+  .c-val  { font-size: 13px; color: var(--text2); }
+  .c-arv  { font-size: 14px; font-weight: 700; color: var(--text); }
+  .adj-p  { font-size: 11px; color: var(--success-text); }
+  .adj-n  { font-size: 11px; color: var(--danger-text); }
+  .dpill  { display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 20px; font-weight: 600; }
+  .d-close { background: var(--success-bg); color: var(--success-text); }
+  .d-mid   { background: var(--warn-bg);    color: var(--warn-text);    }
+  .d-far   { background: var(--danger-bg);  color: var(--danger-text);  }
+  .aged    { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 20px; background: var(--warn-bg); color: var(--warn-text); margin-left: 4px; }
+
+  .analysis-card { background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; }
+  .a-title { font-size: 15px; font-weight: 700; margin-bottom: 12px; }
+  .a-body  { font-size: 14px; line-height: 1.7; color: var(--text); white-space: pre-wrap; }
+  .disc    { font-size: 12px; color: var(--text3); margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); line-height: 1.5; }
+
+  @media (max-width: 600px) {
+    .g3 { grid-template-columns: 1fr 1fr; }
+    .comp-hdr, .crow { grid-template-columns: 32px 1fr; }
+    .comp-hdr span:nth-child(n+3), .crow > *:nth-child(n+3) { display: none; }
+    .ab-sep, .ab-hint { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <div class="top-bar">
+    <h1>🏠 Moneta Nova Homes — ARV Comp Selector</h1>
+    <p>Pull 7–10 comps · Click the ones you like · Get your custom ARV average · Enter Mid ARV in Deal Analyzer B7</p>
+  </div>
+
+  <!-- API Key -->
+  <div class="api-bar" id="apibar">
+    <span class="api-lbl">🔑 Anthropic API Key</span>
+    <input type="password" id="apikey" placeholder="sk-ant-api03-..." autocomplete="off" />
+    <button class="api-save" onclick="saveKey()">Save key</button>
+    <span class="api-note">Your key is saved only in this browser. Get yours at console.anthropic.com → API Keys. This tool won't work without it.</span>
+  </div>
+
+  <!-- Step 1 -->
+  <div class="card">
+    <div class="card-title"><span class="badge">STEP 1</span> Property today</div>
+    <div class="fl"><label>Full property address</label><input type="text" id="addr" placeholder="1234 Oak Ave, Gary, IN 46408" /></div>
+    <div class="g3">
+      <div class="fl"><label>Current beds</label><input type="number" id="cb" placeholder="3" min="0" max="10" /></div>
+      <div class="fl"><label>Current baths</label><input type="number" id="cba" placeholder="1" min="0" max="8" step="0.5" /></div>
+      <div class="fl"><label>Current sqft</label><input type="number" id="cs" placeholder="1100" /></div>
+    </div>
+    <div class="g3">
+      <div class="fl"><label>Home style</label>
+        <select id="sty"><option>Ranch</option><option>Two-story</option><option>Split-level</option><option>Bi-level</option><option>Bungalow</option><option>Cape Cod</option><option>Colonial</option></select>
+      </div>
+      <div class="fl"><label>Foundation</label>
+        <select id="fnd"><option>Basement</option><option>Slab</option><option>Crawl space</option><option>Partial basement</option></select>
+      </div>
+      <div class="fl"><label>Garage</label>
+        <select id="grg"><option>1-car attached</option><option>2-car attached</option><option>1-car detached</option><option>2-car detached</option><option>None</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Step 2 -->
+  <div class="card">
+    <div class="card-title"><span class="badge">STEP 2</span> What you're doing to it</div>
+    <div class="va-grid" id="chips">
+      <div class="chip" data-v="Cosmetic only (paint, flooring, cleaning)">Cosmetic only</div>
+      <div class="chip" data-v="Partial update (cosmetic + kitchen or baths)">Partial update</div>
+      <div class="chip" data-v="Full rehab (all rooms updated)">Full rehab</div>
+      <div class="chip" data-v="Full gut to studs">Full gut</div>
+      <div class="chip" data-v="Kitchen remodel">Kitchen remodel</div>
+      <div class="chip" data-v="Bathroom remodel(s)">Bath remodel</div>
+      <div class="chip" data-v="Finish basement (adding livable sqft below grade)">Finish basement</div>
+      <div class="chip" data-v="Adding above-grade square footage">Add sqft</div>
+      <div class="chip" data-v="Adding bedroom(s)">Add bedroom</div>
+      <div class="chip" data-v="Adding bathroom(s)">Add bathroom</div>
+      <div class="chip" data-v="Upgrade or add garage">Garage upgrade</div>
+      <div class="chip" data-v="Full systems update (HVAC, electric, plumbing)">Systems update</div>
+    </div>
+    <div class="g3">
+      <div class="fl"><label>After-repair beds</label><input type="number" id="ab" placeholder="3" min="0" max="10" /></div>
+      <div class="fl"><label>After-repair baths</label><input type="number" id="aba" placeholder="2" min="0" max="8" step="0.5" /></div>
+      <div class="fl"><label>After-repair sqft</label><input type="number" id="as_" placeholder="1100" /></div>
+    </div>
+    <div class="fl"><label>Additional details (more detail = tighter comps)</label>
+      <textarea id="det" placeholder="e.g. Opening wall between kitchen and living room, quartz counters, new cabinets, 2 full bath updates, LVP throughout, new roof, HVAC, 200A panel..."></textarea>
+    </div>
+  </div>
+
+  <button class="run-btn" id="rbtn" onclick="run()">Pull comps and calculate ARV →</button>
+
+  <div id="res" style="display:none; margin-top:20px;">
+    <div class="lbar"><div class="lfill" id="lf"></div></div>
+    <div class="sline" id="sl"></div>
+    <div class="err-box" id="errbox" style="display:none;"></div>
+
+    <div class="avg-bar" id="avgbar" style="display:none;">
+      <div class="ab-bl"><div class="ab-lbl">Comps selected</div><div class="ab-val" id="sct">0</div></div>
+      <div class="ab-sep"></div>
+      <div class="ab-bl"><div class="ab-lbl">Your Mid ARV</div><div class="ab-val" id="myarv">—</div></div>
+      <div class="ab-sep"></div>
+      <div class="ab-bl"><div class="ab-lbl">Conservative −10%</div><div class="ab-val dim" id="arlo">—</div></div>
+      <div class="ab-sep"></div>
+      <div class="ab-bl"><div class="ab-lbl">Optimistic +5%</div><div class="ab-val dim" id="arhi">—</div></div>
+      <div class="ab-hint">Click rows to include / exclude · Mid ARV = average of selected</div>
+    </div>
+
+    <div class="comp-panel" id="cpanel" style="display:none;">
+      <div class="ctrl-row">
+        <button class="cbtn" onclick="selAll()">Select all</button>
+        <button class="cbtn" onclick="selNone()">Clear all</button>
+        <button class="cbtn" onclick="selTop(3)">Best 3</button>
+        <button class="cbtn" onclick="selTop(5)">Best 5</button>
+        <span class="sort-note">Sorted: closest · most recent · tightest match</span>
+      </div>
+      <div class="comp-hdr">
+        <span></span><span>Address &amp; details</span><span>Sold</span>
+        <span>Distance</span><span>Sqft</span><span>$/sqft</span><span>Adj. ARV</span>
+      </div>
+      <div id="crow"></div>
+    </div>
+
+    <div class="analysis-card" id="apanel" style="display:none;">
+      <div class="a-title">Analysis &amp; investor notes</div>
+      <div class="a-body" id="atxt"></div>
+      <div class="disc">ARV is an estimate based on comparable sales and AI analysis. Always verify with your local MLS or a licensed appraiser before making final offers. Lake County / NW Indiana market data shifts — pull fresh comps on every deal. Moneta Nova Homes — Internal Use Only.</div>
+    </div>
+  </div>
+
+</div>
+<script>
+// API Key management
+function saveKey() {
+  const k = document.getElementById('apikey').value.trim();
+  if (!k.startsWith('sk-ant')) { alert('That does not look like a valid Anthropic API key. It should start with sk-ant-'); return; }
+  localStorage.setItem('mnhApiKey', k);
+  const bar = document.getElementById('apibar');
+  bar.classList.add('api-saved');
+  bar.querySelector('.api-lbl').textContent = '✅  API Key saved';
+  bar.querySelector('.api-note').textContent = 'Key is saved in this browser. You only need to do this once.';
+  document.getElementById('apikey').value = '••••••••••••••••••••' + k.slice(-4);
+}
+
+// Load saved key on page load
+window.addEventListener('load', () => {
+  const saved = localStorage.getItem('mnhApiKey');
+  if (saved) {
+    const bar = document.getElementById('apibar');
+    bar.classList.add('api-saved');
+    bar.querySelector('.api-lbl').textContent = '✅  API Key saved';
+    bar.querySelector('.api-note').textContent = 'Key is saved in this browser. Click the field to change it.';
+    document.getElementById('apikey').value = '••••••••••••••••••••' + saved.slice(-4);
+    document.getElementById('apikey').addEventListener('focus', () => {
+      document.getElementById('apikey').value = saved;
+      bar.classList.remove('api-saved');
+    });
+  }
+});
+
+function getKey() {
+  const field = document.getElementById('apikey').value.trim();
+  if (field.startsWith('sk-ant')) return field;
+  return localStorage.getItem('mnhApiKey') || '';
+}
+
+// Chips
+const va = new Set();
+document.querySelectorAll('.chip').forEach(c => {
+  c.addEventListener('click', () => {
+    const v = c.dataset.v;
+    if (va.has(v)) { va.delete(v); c.classList.remove('on'); }
+    else { va.add(v); c.classList.add('on'); }
+  });
+});
+
+const $ = id => document.getElementById(id);
+const fmt = n => n ? '$' + Math.round(n).toLocaleString() : '—';
+const setS = (m,p) => { $('sl').textContent = m; $('lf').style.width = p + '%'; };
+let comps = [];
+
+function recalc() {
+  const sel = comps.filter(c => c._sel);
+  $('sct').textContent = sel.length;
+  if (!sel.length) { $('myarv').textContent=$('arlo').textContent=$('arhi').textContent='—'; return; }
+  const avg = sel.reduce((s,c) => s + c.adj_value, 0) / sel.length;
+  $('myarv').textContent = fmt(avg);
+  $('arlo').textContent  = fmt(avg * 0.90);
+  $('arhi').textContent  = fmt(avg * 1.05);
+}
+
+function renderRows() {
+  $('crow').innerHTML = '';
+  comps.forEach((c) => {
+    const dc = c.proximity_rating === 'close' ? 'd-close' : c.proximity_rating === 'medium' ? 'd-mid' : 'd-far';
+    const old = c.days_ago > 180 ? '<span class="aged">older</span>' : '';
+    const diff = c.adj_value - c.sale_price;
+    const adjS = diff !== 0 ? `<span class="${diff>0?'adj-p':'adj-n'}">${diff>0?'+':''}$${Math.abs(Math.round(diff/1000))}k adj</span>` : '';
+    const row = document.createElement('div');
+    row.className = 'crow' + (c._sel ? ' sel' : '');
+    row.innerHTML = `
+      <div class="chkbox">${c._sel ? '✓' : ''}</div>
+      <div>
+        <div class="c-main">${c.address}</div>
+        <div class="c-sub">${c.beds}bd / ${c.baths}ba · ${c.style||''} · ${c.condition||'Renovated'}</div>
+        <div class="c-sub">${c.why_selected||''}</div>
+      </div>
+      <div class="c-val">${c.sold_date} ${old}</div>
+      <div><span class="dpill ${dc}">${c.distance}</span></div>
+      <div class="c-val">${(c.sqft||0).toLocaleString()} sf</div>
+      <div class="c-val">$${c.price_per_sqft}/sf</div>
+      <div><div class="c-arv">${fmt(c.adj_value)}</div><div>${adjS}</div></div>`;
+    row.addEventListener('click', () => {
+      c._sel = !c._sel;
+      row.className = 'crow' + (c._sel ? ' sel' : '');
+      row.querySelector('.chkbox').textContent = c._sel ? '✓' : '';
+      recalc();
+    });
+    $('crow').appendChild(row);
+  });
+}
+
+function selAll()  { comps.forEach(c => c._sel = true);  renderRows(); recalc(); }
+function selNone() { comps.forEach(c => c._sel = false); renderRows(); recalc(); }
+function selTop(n) { comps.forEach((c,i) => c._sel = i < n); renderRows(); recalc(); }
+
+async function run() {
+  const apiKey = getKey();
+  if (!apiKey || !apiKey.startsWith('sk-ant')) {
+    $('errbox').style.display = 'block';
+    $('errbox').innerHTML = '⚠️  <strong>API key required.</strong> Enter your Anthropic API key at the top of this page and click Save. Get your key at <a href="https://console.anthropic.com" target="_blank" style="color:var(--danger-text)">console.anthropic.com</a> → API Keys.';
+    $('res').style.display = 'block';
+    return;
+  }
+
+  const addr = $('addr').value.trim();
+  if (!addr) { alert('Enter a property address first.'); return; }
+
+  const cb=$('cb').value||'?', cba=$('cba').value||'?', cs=$('cs').value||'?';
+  const sty=$('sty').value, fnd=$('fnd').value, grg=$('grg').value;
+  const ab=$('ab').value||cb, aba=$('aba').value||cba, as_=$('as_').value||cs;
+  const det=$('det').value.trim(), vaList=Array.from(va).join('; ')||'general rehab';
+
+  const btn=$('rbtn');
+  btn.disabled=true; btn.textContent='Searching for comps...';
+  $('res').style.display='block';
+  $('errbox').style.display='none';
+  $('avgbar').style.display='none';
+  $('cpanel').style.display='none';
+  $('apanel').style.display='none';
+  setS('Searching for recent sales closest to this property...', 8);
+
+  const prompt = `You are an expert real estate appraiser for Northwest Indiana / Lake County. Find 7-10 comparable sales for ARV analysis. Follow strict appraiser-grade rules.
+
+SUBJECT: ${addr} | Current: ${cb}bd/${cba}ba/${cs}sqft · ${sty} · ${fnd} · ${grg}
+After-repair: ${ab}bd/${aba}ba/${as_}sqft | Scope: ${vaList} | Details: ${det||'Full rehab'}
+
+RULES:
+1. PROXIMITY: Start 0.25mi. Expand to 0.5 only if needed. 1mi max — flag it. NEVER cross major roads/highways/railroads/school district lines. Same neighborhood/subdivision. Gary Miller ≠ Gary Brunswick ≠ Hammond ≠ Merrillville.
+2. RECENCY: Last 90 days first. Up to 6mo if needed. Up to 12mo last resort — flag anything over 6mo.
+3. MATCH AFTER-REPAIR STATE: ${ab}bd/${aba}ba/${as_}sqft. Same ${sty}. Same ${fnd}. Within 15% sqft. FULLY RENOVATED comps only — no as-is, distressed, foreclosure, short sale, estate sale.
+4. SORT best comps first (closest + most recent + most similar).
+5. Find 7-10 comps minimum.
+
+ADJUSTMENTS (Lake County 2025-2026): Sqft $30-45/sf · Bedroom $6-10k · Bathroom $7-13k · Finished basement $12-22k · Garage $8-16k · Condition 5-10%.
+
+RESPOND ONLY in this exact JSON, no other text:
+{"search_radius_used":"0.3 miles","market_note":"One sentence on this specific sub-market trend","comps":[{"address":"456 Maple St, Gary, IN 46408","sold_date":"Jan 2025","days_ago":45,"distance":"0.2 mi","proximity_rating":"close","sqft":1180,"beds":3,"baths":2,"style":"Ranch","foundation":"Basement","garage":"1-car attached","sale_price":128000,"price_per_sqft":108,"condition":"Fully renovated","adjustments":{"sqft":0,"beds":0,"baths":6000,"garage":0,"condition":0,"other":0},"adj_value":134000,"why_selected":"Same block, same style, sold 45 days ago"}],"analysis":"3-4 sentences: neighborhood comp story, what finish level hits ARV, biggest risk, deal verdict."}`;
+
+  try {
+    setS('Pulling sales data — same block, same neighborhood first...', 22);
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 2000,
+        tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(`API error ${res.status}: ${errData.error?.message || res.statusText}`);
+    }
+
+    setS('Ranking comps by distance, recency, and similarity...', 62);
+    const data = await res.json();
+    const raw = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+
+    setS('Applying appraisal adjustments...', 86);
+    let parsed;
+    try {
+      // Strip markdown code fences if present
+      let clean = raw.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
+      // Try to find JSON object
+      const m = clean.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error('no JSON found');
+      // Fix common JSON issues: trailing commas, single quotes
+      let jsonStr = m[0]
+        .replace(/,\s*([}\]])/g, '$1')  // trailing commas
+        .replace(/'/g, '"')              // single to double quotes
+        .replace(/[\u201C\u201D]/g, '"') // curly quotes
+        .replace(/[\r\n]+/g, ' ');       // newlines in strings
+      parsed = JSON.parse(jsonStr);
+    } catch(parseErr) {
+      // Last resort: try to extract comps array directly
+      try {
+        const compsMatch = raw.match(/"comps"\s*:\s*(\[[\s\S]*?\])/);
+        const analysisMatch = raw.match(/"analysis"\s*:\s*"([\s\S]*?)(?:"\s*[,}])/);
+        if (compsMatch) {
+          parsed = {
+            comps: JSON.parse(compsMatch[1].replace(/,\s*([}\]])/g,'$1')),
+            analysis: analysisMatch ? analysisMatch[1] : '',
+            market_note: '',
+            search_radius_used: '0.5 miles'
+          };
+        } else {
+          throw new Error('Could not read comp data — please try again.');
+        }
+      } catch(e2) {
+        throw new Error('Response format error — please try again. (' + parseErr.message + ')');
+      }
+    }
+
+    setS('', 100);
+    comps = (parsed.comps||[]).map((c,i) => ({ ...c, _sel: i < 5 }));
+    renderRows();
+    $('cpanel').style.display = 'block';
+    $('avgbar').style.display = 'flex';
+    recalc();
+
+    if (parsed.analysis) {
+      let txt = parsed.market_note ? parsed.market_note + '\n\n' + parsed.analysis : parsed.analysis;
+      if (parsed.search_radius_used && parsed.search_radius_used !== '0.25 miles')
+        txt += `\n\nNote: search radius expanded to ${parsed.search_radius_used} to find enough comps.`;
+      $('atxt').textContent = txt;
+      $('apanel').style.display = 'block';
+    }
+
+  } catch(e) {
+    $('errbox').style.display = 'block';
+    $('errbox').textContent = '⚠️  ' + e.message;
+    setS('', 0);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Pull comps and calculate ARV →';
+  }
+}
+</script>
+</body>
+</html>
